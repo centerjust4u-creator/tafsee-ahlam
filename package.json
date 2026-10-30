@@ -1,0 +1,45 @@
+{
+  "name": "tafseer-ahlam",
+  "version": "1.0.0",
+  "private": true,
+  "description": "منصة تفسير الأحلام والرؤى — إرسال خاص للرؤى، متابعة آمنة، لوحة إدارة، وروابط دفع موثّقة",
+  "scripts": {
+    "dev": "next dev",
+    "build": "prisma generate && next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "tsx prisma/seed.ts",
+    "admin:create": "tsx scripts/create-admin.ts",
+    "cleanup": "tsx scripts/cleanup.ts"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "6.16.2",
+    "@prisma/client": "6.16.2",
+    "bcryptjs": "3.0.2",
+    "dotenv": "16.6.1",
+    "motion": "12.23.12",
+    "next": "15.5.28",
+    "nodemailer": "10.2.1",
+    "react": "19.1.10",
+    "react-dom": "19.1.10",
+    "server-only": "0.0.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "22.18.6",
+    "@types/nodemailer": "8.0.2",
+    "@types/react": "19.1.13",
+    "@types/react-dom": "19.1.9",
+    "autoprefixer": "10.4.21",
+    "postcss": "8.5.6",
+    "prisma": "6.16.2",
+    "tailwindcss": "3.4.17",
+    "tsx": "4.20.5",
+    "typescript": "5.9.2",
+    "vitest": "3.2.4"
+  }
+}
