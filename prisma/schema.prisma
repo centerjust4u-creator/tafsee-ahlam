@@ -42,6 +42,7 @@ enum PaymentProvider {
   EXTERNAL
   VODAFONE_CASH
   INSTAPAY
+  MANUAL
 }
 
 enum MessageKind {
