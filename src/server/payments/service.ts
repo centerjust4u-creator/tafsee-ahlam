@@ -25,7 +25,7 @@ export async function createPaymentRequest(opts: {
   }
   if (opts.provider === "EXTERNAL") {
     const u = opts.externalUrl ? safeHttpsUrl(opts.externalUrl) : null;
-    if (!u) throw new Error("رابط الدفع الخارجي يجب أن يبدأ بـ https://");
+   if (opts.externalUrl && !u) throw new Error("رابط الدفع الخارجي يجب أن يبدأ بـ https://");
     opts.externalUrl = u;
   }
   if (!Number.isInteger(opts.amountCents) || opts.amountCents <= 0) throw new Error("المبلغ غير صحيح.");
