@@ -40,6 +40,8 @@ enum PaymentStatus {
 enum PaymentProvider {
   PAYMOB
   EXTERNAL
+  VODAFONE_CASH
+  INSTAPAY
 }
 
 enum MessageKind {
@@ -173,6 +175,9 @@ model Payment {
   provider         PaymentProvider
   status           PaymentStatus   @default(PENDING)
   externalUrl      String?
+  receiptUrl       String?
+  senderReference  String?
+  receiptUploadedAt DateTime?
   providerOrderId  String?         @unique
   providerTxnId    String?
   /// من أكّد الدفع: "paymob-webhook" أو معرّف المشرف عند التحقق اليدوي من رابط خارجي.
