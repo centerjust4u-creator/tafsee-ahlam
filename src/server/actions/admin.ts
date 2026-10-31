@@ -172,7 +172,9 @@ export async function markExternalPaidAction(_prev: AdminState, fd: FormData): P
   if (fd.get("verified") !== "on") return { error: "أكّد أنك تحققت من وصول المبلغ في حسابك لدى مزوّد الدفع." };
   const p = await db.payment.findUnique({ where: { id: pid } });
   if (!p) return { error: "عملية الدفع غير موجودة." };
-  if (p.provider !== "EXTERNAL") return { error: "مدفوعات Paymob تُؤكَّد تلقائيًا من رد Paymob الموقّع فقط." };
+  if (p.provider !== "EXTERNAL" && p.provider !== "MANUAL") {
+  return { error: "طريقة الدفع دي لا تسمح بالتأكيد اليدوي." };
+}
   const done = await markPaymentPaid(p, `admin:${admin.id}`);
   revalidatePath(`/admin/requests/${p.requestId}`);
   revalidatePath("/admin/payments");
