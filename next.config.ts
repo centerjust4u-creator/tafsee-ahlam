@@ -14,6 +14,15 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  outputFileTracingIncludes: {
+    "/*": [
+      "./node_modules/@prisma/client/**/*",
+      "./node_modules/.prisma/client/**/*",
+      "./node_modules/@prisma/client-runtime-utils/**/*",
+      "./node_modules/@prisma/engines/**/*",
+      "./node_modules/prisma/**/*",
+    ],
+  },
   poweredByHeader: false,
   reactStrictMode: true,
   experimental: {
