@@ -144,7 +144,7 @@ export async function createPaymentAction(_prev: AdminState, fd: FormData): Prom
       requestId: id,
       provider,
       amountCents,
-      externalUrl: provider === "EXTERNAL" ? String(fd.get("externalUrl") ?? "") : undefined,
+     externalUrl: provider === "EXTERNAL" ? String(fd.get("externalUrl") ?? "").trim() || undefined : undefined,
     });
     revalidatePath(`/admin/requests/${id}`);
     return {
