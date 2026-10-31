@@ -242,6 +242,21 @@ export async function saveSettingsAction(_prev: AdminState, fd: FormData): Promi
       const email = (raw.supportEmail ?? "").trim();
       if (email && !emailSchema.safeParse(email).success) return { error: "بريد الدعم غير صحيح." };
       await saveSettingsSection("contact", { whatsappNumber: number, supportEmail: email });
+      } else if (section === "manualPayment") {
+      const vodafoneCashNumber = String(raw.vodafoneCashNumber ?? "").trim();
+      const instapayNumber = String(raw.instapayNumber ?? "").trim();
+
+      if (
+        (vodafoneCashNumber && !/^01[0125]\d{8}$/.test(vodafoneCashNumber)) ||
+        (instapayNumber && !/^01[0125]\d{8}$/.test(instapayNumber))
+      ) {
+        return { error: "اكتب رقم موبايل مصري صحيح مكوّن من 11 رقمًا." };
+      }
+
+      await saveSettingsSection("manualPayment", {
+        vodafoneCashNumber,
+        instapayNumber,
+      });
     } else if (section === "notifications") {
       const adminEmail = (raw.adminEmail ?? "").trim();
       if (adminEmail && !emailSchema.safeParse(adminEmail).success) return { error: "بريد المشرف غير صحيح." };
