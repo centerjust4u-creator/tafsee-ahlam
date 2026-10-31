@@ -81,7 +81,7 @@ export function PaymentPanel({
         ) : (
           <p className="alert-error">الدفع الإلكتروني غير مُفعّل حاليًا. تواصل معنا لإتمام الدفع.</p>
         )
-      ) : payment.provider === "EXTERNAL" && !payment.externalUrl && manualPaymentNumber ? (
+     ) : payment.provider === "MANUAL" && manualPaymentNumber ? (
   <div className="glass grid gap-4 p-5 text-center">
     <h2 className="text-xl font-bold text-gold-200">
       الدفع بفودافون كاش أو إنستاباي
