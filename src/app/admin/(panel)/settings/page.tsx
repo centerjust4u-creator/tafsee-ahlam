@@ -39,7 +39,41 @@ export default async function AdminSettings() {
             <div><label className="label" htmlFor="supportEmail">بريد الدعم المعروض للزوار</label><input id="supportEmail" name="supportEmail" type="email" dir="ltr" className="input text-right" defaultValue={s.contact.supportEmail} /></div>
           </ActionForm>
         </section>
+<section className="glass p-5 sm:p-6">
+  <h2 className="mb-4 text-lg font-bold">
+    إعدادات الدفع اليدوي
+  </h2>
 
+  <ActionForm action={saveSettingsAction} submitLabel="حفظ رقم التحويل">
+    <input type="hidden" name="section" value="manualPayment" />
+
+    <div>
+      <label className="label" htmlFor="vodafoneCashNumber">
+        رقم فودافون كاش وإنستاباي
+      </label>
+
+      <input
+        id="vodafoneCashNumber"
+        name="vodafoneCashNumber"
+        type="tel"
+        dir="ltr"
+        className="input text-right"
+        defaultValue={s.manualPayment.vodafoneCashNumber || "01097123654"}
+        maxLength={11}
+      />
+
+      <input
+        type="hidden"
+        name="instapayNumber"
+        value={s.manualPayment.vodafoneCashNumber || "01097123654"}
+      />
+
+      <p className="hint">
+        نفس الرقم يُستخدم لاستقبال تحويلات فودافون كاش وإنستاباي.
+      </p>
+    </div>
+  </ActionForm>
+</section>
         <section className="glass p-5 sm:p-6">
           <h2 className="mb-1 text-lg font-bold">الإشعارات بالبريد</h2>
           <p className={`mb-4 text-sm ${smtpReady ? "text-ok" : "text-warn"}`}>{smtpReady ? "البريد (SMTP) مُعد." : "البريد (SMTP) غير مُعد في متغيرات البيئة، فلن تُرسل الرسائل."}</p>
