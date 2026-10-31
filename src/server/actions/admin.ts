@@ -133,12 +133,11 @@ export async function deleteRequestAction(_prev: AdminState, fd: FormData): Prom
 export async function createPaymentAction(_prev: AdminState, fd: FormData): Promise<AdminState> {
   await requireAdmin();
   const id = idSchema.parse(fd.get("id"));
-  const provider = fd.get("provider") === "PAYMOB" ? "PAYMOB" : "EXTERNAL";
+  const provider = fd.get("provider") === "MANUAL" ? "MANUAL" : "EXTERNAL";
   const amountCents = parsePounds(String(fd.get("amount") ?? ""));
   const values = { amount: String(fd.get("amount") ?? ""), externalUrl: String(fd.get("externalUrl") ?? "") };
   if (!amountCents || amountCents <= 0) return { error: "اكتب مبلغًا صحيحًا بالجنيه (مثال: 150).", values };
-  if (provider === "PAYMOB" && !paymobConfigured()) return { error: "Paymob غير مُعد بعد. أضف المفاتيح في متغيرات البيئة أو استخدم رابطًا خارجيًا.", values };
-
+ 
   try {
     const { url } = await createPaymentRequest({
       requestId: id,
