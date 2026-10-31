@@ -13,6 +13,10 @@ export const settingsSchema = z.object({
     whatsappNumber: z.string().max(20),
     supportEmail: z.string().max(254),
   }),
+  manualPayment: z.object({
+    vodafoneCashNumber: z.string().max(20),
+    instapayNumber: z.string().max(20),
+  }),
   notifications: z.object({
     adminEmail: z.string().max(254),
     adminNewDream: z.boolean(),
@@ -37,6 +41,7 @@ export const DEFAULT_SETTINGS: Settings = {
     announcement: "",
   },
   contact: { whatsappNumber: "", supportEmail: "" },
+  manualPayment: { vodafoneCashNumber: "", instapayNumber: "" },
   notifications: {
     adminEmail: "",
     adminNewDream: true,
