@@ -24,12 +24,14 @@ export function PaymentPanel({
   auth,
   back,
   error,
+  manualPaymentNumber,
 }: {
   payment: Payment;
   reference: string;
   auth: { token: string } | { paymentId: string };
   back: string;
   error?: string;
+  manualPaymentNumber: string;
 }) {
   const expired = payment.expiresAt < new Date() && payment.status !== "PAID";
 
@@ -79,6 +81,25 @@ export function PaymentPanel({
         ) : (
           <p className="alert-error">الدفع الإلكتروني غير مُفعّل حاليًا. تواصل معنا لإتمام الدفع.</p>
         )
+      ) : payment.provider === "EXTERNAL" && !payment.externalUrl && manualPaymentNumber ? (
+  <div className="glass grid gap-4 p-5 text-center">
+    <h2 className="text-xl font-bold text-gold-200">
+      الدفع بفودافون كاش أو إنستاباي
+    </h2>
+
+    <p className="text-mist-300">
+      حوّل المبلغ المطلوب إلى الرقم التالي:
+    </p>
+
+    <p dir="ltr" className="text-2xl font-bold text-gold-200">
+      {manualPaymentNumber}
+    </p>
+
+    <p className="hint">
+      بعد التحويل احتفظ بصورة الإيصال. لن يتم تأكيد الدفع
+      إلا بعد مراجعة وصول المبلغ بواسطة الإدارة.
+    </p>
+  </div>
       ) : payment.externalUrl ? (
         <div className="grid gap-3">
           <a href={payment.externalUrl} target="_blank" rel="noopener noreferrer" className="btn-gold">
