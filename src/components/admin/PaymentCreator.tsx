@@ -16,7 +16,7 @@ export function PaymentCreator({
   whatsapp: string | null;
   reference: string;
 }) {
-  const [provider, setProvider] = useState<"PAYMOB" | "EXTERNAL">(paymobReady ? "PAYMOB" : "EXTERNAL");
+ const [provider, setProvider] = useState<"MANUAL" | "EXTERNAL">("MANUAL");
   // حقول مُتحكَّم بها حتى لا تُمسح بعد خطأ في الإرسال
   const [amount, setAmount] = useState(defaultAmount);
   const [externalUrl, setExternalUrl] = useState("");
@@ -29,12 +29,13 @@ export function PaymentCreator({
       whatsappIntro={`السلام عليكم، هذا رابط الدفع الخاص بطلبك ${reference}:`}
     >
       <input type="hidden" name="id" value={requestId} />
+      <input type="hidden" name="manualPayment" value={provider === "MANUAL" ? "yes" : "no"} />
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
           <label className="label" htmlFor="provider">طريقة الدفع</label>
-          <select id="provider" name="provider" className="input" value={provider} onChange={(e) => setProvider(e.target.value as "PAYMOB" | "EXTERNAL")}>
-            <option value="PAYMOB" disabled={!paymobReady}>Paymob (تأكيد تلقائي){paymobReady ? "" : " — غير مُعد"}</option>
-            <option value="EXTERNAL">رابط خارجي (تأكيد يدوي)</option>
+          <select id="provider" name="provider" className="input" value={provider} onChange={(e) => setProvider(e.target.value as "MANUAL" | "EXTERNAL")}>
+           <option value="MANUAL">فودافون كاش / إنستاباي (تحويل يدوي)</option>
+           <option value="EXTERNAL">رابط دفع خارجي (تأكيد يدوي)</option>
           </select>
         </div>
         <div>
