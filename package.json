@@ -5,7 +5,7 @@
   "description": "منصة تفسير الأحلام والرؤى — إرسال خاص للرؤى، متابعة آمنة، لوحة إدارة، وروابط دفع موثّقة",
   "scripts": {
     "dev": "next dev",
-    "build": "prisma generate && next build",
+    "build": "prisma generate && node -e \"const fs=require('fs');const p='node_modules/.prisma/client/query_compiler_bg.wasm';console.log('Prisma WASM exists:',fs.existsSync(p))\" && next build",
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
