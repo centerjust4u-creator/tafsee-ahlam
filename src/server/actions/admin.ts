@@ -244,7 +244,7 @@ export async function saveSettingsAction(_prev: AdminState, fd: FormData): Promi
       await saveSettingsSection("contact", { whatsappNumber: number, supportEmail: email });
       } else if (section === "manualPayment") {
       const vodafoneCashNumber = String(raw.vodafoneCashNumber ?? "").trim();
-      const instapayNumber = String(raw.instapayNumber ?? "").trim();
+      const instapayNumber = vodafoneCashNumber;
 
       if (
         (vodafoneCashNumber && !/^01[0125]\d{8}$/.test(vodafoneCashNumber)) ||
