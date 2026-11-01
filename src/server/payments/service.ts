@@ -163,7 +163,6 @@ export async function cancelPayment(paymentId: string) {
   });
 }
 }
-}
 
 /**
  * يعالج رد Paymob بعد التحقق من التوقيع (يتم التحقق في مسار الـ webhook).
