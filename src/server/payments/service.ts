@@ -95,7 +95,13 @@ export async function markPaymentPaid(payment: Payment, verifiedBy: string, prov
   const updated = await db.$transaction(async (tx) => {
     // شرط الحالة يمنع التكرار ويضمن عدم تغيير دفعة ملغاة إلى مدفوعة بالخطأ
     const res = await tx.payment.updateMany({
-      where: { id: payment.id, status: { in: ["PENDING", "FAILED"] } },
+      where: {
+  id: payment.id,
+  status: { in: ["PENDING", "FAILED"] },
+  ...(payment.provider === "MANUAL" || payment.provider === "EXTERNAL"
+    ? { expiresAt: { gte: new Date() } }
+    : {}),
+},
       data: { status: "PAID", paidAt: new Date(), verifiedBy, providerTxnId: providerTxnId ?? undefined },
     });
     if (res.count !== 1) return false;
