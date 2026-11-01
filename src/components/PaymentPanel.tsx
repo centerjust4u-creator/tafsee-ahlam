@@ -102,6 +102,7 @@ export function PaymentPanel({
     </p>
     <form
 action={async (fd: FormData) => {
+  "use server";
   await uploadManualPaymentReceipt(fd);
 }}
   className="grid gap-3"
