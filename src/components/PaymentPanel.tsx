@@ -105,8 +105,9 @@ export function PaymentPanel({
     تم رفع إيصال التحويل بنجاح، وجارٍ مراجعته بواسطة الإدارة.
   </p>
 )}
+    {!payment.receiptUploadedAt && (
     <form
-action={async (fd: FormData) => {
+  action={async (fd: FormData) => {
   "use server";
   await uploadManualPaymentReceipt(fd);
 }}
@@ -130,6 +131,7 @@ action={async (fd: FormData) => {
     رفع إيصال التحويل
   </SubmitButton>
 </form>
+    )}
   </div>
       ) : payment.externalUrl ? (
         <div className="grid gap-3">
