@@ -150,7 +150,24 @@ export default async function AdminRequestDetail({ params }: { params: Promise<{
               {r.whatsapp && (
                 <div className="flex justify-between gap-3">
                   <dt className="text-mist-400">واتساب</dt>
-                  <dd><a className="ltr text-gold-300 underline underline-offset-4" href={`https://wa.me/${r.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer">{r.whatsapp}</a></dd>
+                  <dd><a className="ltr text-gold-300 underline underline-offset-4" href={`https://wa.me/${
+  (() => {
+    const phone = r.whatsapp.replace(/\D/g, "");
+    return phone.startsWith("0") ? `2${phone}` : phone;
+  })()
+}?text=${encodeURIComponent(
+  `السلام عليكم ${r.name}،
+
+مع حضرتك إدارة موقع تفسير الأحلام والرؤى.
+
+بخصوص طلب الرؤيا رقم: ${r.reference}
+
+يمكنك متابعة طلبك من خلال موقعنا:
+https://ahlamvision.online
+
+شكرًا لثقتك بنا.`
+                  
+)}`} target="_blank" rel="noopener noreferrer">{r.whatsapp}</a></dd>
                 </div>
               )}
             </dl>
