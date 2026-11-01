@@ -120,7 +120,49 @@ export async function markPaymentPaid(payment: Payment, verifiedBy: string, prov
 }
 
 export async function cancelPayment(paymentId: string) {
-  await db.payment.updateMany({ where: { id: paymentId, status: "PENDING" }, data: { status: "CANCELLED" } });
+  await db.$transaction(async (tx) => {
+    const payment = await tx.payment.findUnique({
+      where: { id: paymentId },
+      select: { requestId: true, status: true },
+    });
+
+    if (!payment || payment.status !== "PENDING") return;
+
+    const cancelled = await tx.payment.updateMany({
+      where: { id: paymentId, status: "PENDING" },
+      data: { status: "CANCELLED" },
+    });
+
+    if (cancelled.count !== 1) return;
+
+    const remaining = await tx.payment.count({
+      where: {
+        requestId: payment.requestId,
+        status: { in: ["PENDING", "PAID"] },
+      },
+    });
+
+    if (remaining > 0) return;
+
+    const updated = await tx.dreamRequest.updateMany({
+      where: {
+        id: payment.requestId,
+        status: "AWAITING_PAYMENT",
+      },
+      data: { status: "IN_REVIEW" },
+    });
+
+    if (updated.count === 1) {
+      await tx.requestEvent.create({
+        data: {
+          requestId: payment.requestId,
+          status: "IN_REVIEW",
+        },
+      });
+    }
+  });
+}
+}
 }
 
 /**
