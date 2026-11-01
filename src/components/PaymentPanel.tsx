@@ -101,7 +101,9 @@ export function PaymentPanel({
       إلا بعد مراجعة وصول المبلغ بواسطة الإدارة.
     </p>
     <form
- action={uploadManualPaymentReceipt}
+action={async (fd: FormData) => {
+  await uploadManualPaymentReceipt(fd);
+}}
   className="grid gap-3"
 >
   {"token" in auth ? (
