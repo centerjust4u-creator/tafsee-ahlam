@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { put } from "@vercel/blob";
+import { randomUUID } from "node:crypto";
 import { db } from "@/lib/db";
 import { paymobConfigured } from "@/lib/env";
 import { canAccessRequest } from "@/lib/access";
