@@ -94,6 +94,19 @@ export default async function AdminRequestDetail({ params }: { params: Promise<{
                       {p.paidAt && <> · دُفع {formatDateTime(p.paidAt)} ({p.verifiedBy === "paymob-webhook" ? "تأكيد Paymob" : "تأكيد يدوي"})</>}
                     </p>
                     {p.externalUrl && <p className="ltr truncate text-xs text-mist-400">{p.externalUrl}</p>}
+                    {p.provider === "MANUAL" && p.receiptUploadedAt && (
+  <div className="rounded-xl border border-green-500/30 bg-green-500/10 p-3">
+    <p className="font-semibold text-green-400">
+      ✓ العميل رفع إيصال التحويل
+    </p>
+    <p className="mt-1 text-xs text-mist-300">
+      تاريخ الرفع: {formatDateTime(p.receiptUploadedAt)}
+    </p>
+    <p className="mt-2 text-sm text-mist-300">
+      في انتظار مراجعة الإيصال والتأكد من وصول المبلغ.
+    </p>
+  </div>
+)}
                     {p.status === "PENDING" && (
                       <div className="grid gap-3 border-t border-white/10 pt-3">
                         {p.provider === "EXTERNAL" && <MarkPaidForm paymentId={p.id} />}
