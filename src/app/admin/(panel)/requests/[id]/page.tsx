@@ -119,8 +119,10 @@ export default async function AdminRequestDetail({ params }: { params: Promise<{
 )}
                     {p.status === "PENDING" && (
                       <div className="grid gap-3 border-t border-white/10 pt-3">
-                        {p.provider === "EXTERNAL" && <MarkPaidForm paymentId={p.id} />}
-                        <form action={cancelPaymentAction}>
+                      {(p.provider === "EXTERNAL" || (p.provider === "MANUAL" && Boolean(p.receiptUploadedAt))) && (
+  <MarkPaidForm paymentId={p.id} />
+)}
+                           <form action={cancelPaymentAction}>
                           <input type="hidden" name="paymentId" value={p.id} />
                           <SubmitButton className="btn-danger btn-sm" pendingText="جارٍ الإلغاء…">إلغاء رابط الدفع</SubmitButton>
                         </form>
