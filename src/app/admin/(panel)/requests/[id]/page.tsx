@@ -94,6 +94,16 @@ export default async function AdminRequestDetail({ params }: { params: Promise<{
                       {p.paidAt && <> · دُفع {formatDateTime(p.paidAt)} ({p.verifiedBy === "paymob-webhook" ? "تأكيد Paymob" : "تأكيد يدوي"})</>}
                     </p>
                     {p.externalUrl && <p className="ltr truncate text-xs text-mist-400">{p.externalUrl}</p>}
+                    {p.receiptUrl && (
+  <a
+    href={`/api/admin/payment-receipt/${p.id}`}
+    target="_blank"
+    rel="noopener noreferrer"
+    className="btn-ghost btn-sm text-center"
+  >
+    عرض إيصال التحويل
+  </a>
+)}
                     {p.provider === "MANUAL" && p.receiptUploadedAt && (
   <div className="rounded-xl border border-green-500/30 bg-green-500/10 p-3">
     <p className="font-semibold text-green-400">
