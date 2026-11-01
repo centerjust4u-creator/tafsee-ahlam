@@ -100,6 +100,11 @@ export function PaymentPanel({
       بعد التحويل احتفظ بصورة الإيصال. لن يتم تأكيد الدفع
       إلا بعد مراجعة وصول المبلغ بواسطة الإدارة.
     </p>
+    {payment.receiptUploadedAt && (
+  <p className="text-center text-sm font-semibold text-green-400" role="status">
+    تم رفع إيصال التحويل بنجاح، وجارٍ مراجعته بواسطة الإدارة.
+  </p>
+)}
     <form
 action={async (fd: FormData) => {
   "use server";
