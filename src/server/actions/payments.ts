@@ -66,3 +66,105 @@ export async function startPaymobCheckout(fd: FormData) {
 function safeBack(p: string) {
   return /^\/(pay|my)\/[A-Za-z0-9_\-/]+$/.test(p) ? p : "/";
 }
+/**
+ * رفع إيصال التحويل اليدوي.
+ * رفع الصورة لا يعني تأكيد وصول المبلغ.
+ */
+export async function uploadManualPaymentReceipt(fd: FormData) {
+  const token = String(fd.get("token") ?? "");
+  const paymentId = String(fd.get("paymentId") ?? "");
+  const file = fd.get("receipt");
+
+  if (!(file instanceof File) || file.size === 0) {
+    return { error: "اختار صورة إيصال الدفع أولًا." };
+  }
+
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    return { error: "مسموح بصور JPG أو PNG أو WEBP فقط." };
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    return { error: "حجم الصورة لازم يكون أقل من 5 ميجابايت." };
+  }
+
+  if (!(await rateLimitByIp("payment-receipt", 5, 600))) {
+    return { error: "محاولات كثيرة. حاول مرة أخرى بعد قليل." };
+  }
+
+  let payment = null;
+
+  if (token) {
+    payment = await findPaymentByToken(token);
+  } else if (paymentId) {
+    const p = await db.payment.findUnique({
+      where: { id: paymentId },
+      include: { request: true },
+    });
+
+    const session = await getVisitorSession();
+    if (p && canAccessRequest(session, p.request)) {
+      payment = p;
+    }
+  }
+
+  if (
+    !payment ||
+    payment.provider !== "MANUAL" ||
+    payment.status !== "PENDING" ||
+    payment.expiresAt < new Date()
+  ) {
+    return { error: "طلب الدفع غير صالح أو انتهت صلاحيته." };
+  }
+
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const signatures = {
+    "image/jpeg": bytes.length >= 3 &&
+      bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff,
+    "image/png": bytes.length >= 8 &&
+      [137, 80, 78, 71, 13, 10, 26, 10].every((b, i) => bytes[i] === b),
+    "image/webp": bytes.length >= 12 &&
+      String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" &&
+      String.fromCharCode(...bytes.slice(8, 12)) === "WEBP",
+  };
+
+  if (!signatures[file.type as keyof typeof signatures]) {
+    return { error: "محتوى الملف لا يطابق صيغة الصورة المسموحة." };
+  }
+
+  try {
+    const extension =
+      file.type === "image/png" ? "png" :
+      file.type === "image/webp" ? "webp" : "jpg";
+
+    const blob = await put(
+      `payment-receipts/${payment.id}/${randomUUID()}.${extension}`,
+      bytes,
+      {
+        access: "private",
+        contentType: file.type,
+        addRandomSuffix: false,
+      }
+    );
+
+    const updated = await db.payment.updateMany({
+      where: {
+        id: payment.id,
+        provider: "MANUAL",
+        status: "PENDING",
+      },
+      data: {
+        receiptUrl: blob.pathname,
+        receiptUploadedAt: new Date(),
+      },
+    });
+
+    if (updated.count !== 1) {
+      return { error: "تغيرت حالة الدفع. تواصل مع الإدارة." };
+    }
+
+    return { success: "تم رفع الإيصال، وفي انتظار مراجعة الإدارة." };
+  } catch (error) {
+    console.error("[receipt-upload]", error);
+    return { error: "تعذّر حفظ الإيصال. حاول مرة أخرى." };
+  }
+}
