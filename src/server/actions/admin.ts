@@ -175,6 +175,9 @@ export async function markExternalPaidAction(_prev: AdminState, fd: FormData): P
   if (p.provider !== "EXTERNAL" && p.provider !== "MANUAL") {
   return { error: "طريقة الدفع دي لا تسمح بالتأكيد اليدوي." };
 }
+  if (p.provider === "MANUAL" && (!p.receiptUrl || !p.receiptUploadedAt)) {
+  return { error: "لا يمكن تأكيد الدفع اليدوي قبل رفع إيصال التحويل." };
+}
   const done = await markPaymentPaid(p, `admin:${admin.id}`);
   revalidatePath(`/admin/requests/${p.requestId}`);
   revalidatePath("/admin/payments");
