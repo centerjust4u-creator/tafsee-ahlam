@@ -4,6 +4,7 @@ import { formatMoney } from "@/lib/money";
 import { formatDateTime } from "@/lib/dates";
 import { paymobConfigured } from "@/lib/env";
 import { startPaymobCheckout } from "@/server/actions/payments";
+import { uploadManualPaymentReceipt } from "@/server/actions/payments";
 import { PaymentBadge } from "./Status";
 import { SubmitButton } from "./SubmitButton";
 import { Crescent } from "./Crescent";
@@ -99,6 +100,30 @@ export function PaymentPanel({
       بعد التحويل احتفظ بصورة الإيصال. لن يتم تأكيد الدفع
       إلا بعد مراجعة وصول المبلغ بواسطة الإدارة.
     </p>
+    <form
+  action={async (fd) => {
+    await uploadManualPaymentReceipt(fd);
+  }}
+  className="grid gap-3"
+>
+  {"token" in auth ? (
+    <input type="hidden" name="token" value={auth.token} />
+  ) : (
+    <input type="hidden" name="paymentId" value={auth.paymentId} />
+  )}
+
+  <input
+    type="file"
+    name="receipt"
+    accept="image/jpeg,image/png,image/webp"
+    required
+    className="input"
+  />
+
+  <SubmitButton pendingText="جارٍ رفع الإيصال…">
+    رفع إيصال التحويل
+  </SubmitButton>
+</form>
   </div>
       ) : payment.externalUrl ? (
         <div className="grid gap-3">
