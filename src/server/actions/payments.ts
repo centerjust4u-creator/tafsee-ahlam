@@ -138,7 +138,7 @@ export async function uploadManualPaymentReceipt(fd: FormData) {
 
     const blob = await put(
       `payment-receipts/${payment.id}/${randomUUID()}.${extension}`,
-      bytes,
+      Buffer.from(bytes),
       {
         access: "private",
         contentType: file.type,
