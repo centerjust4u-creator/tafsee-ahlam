@@ -175,6 +175,13 @@ export async function markExternalPaidAction(_prev: AdminState, fd: FormData): P
   if (p.provider !== "EXTERNAL" && p.provider !== "MANUAL") {
   return { error: "طريقة الدفع دي لا تسمح بالتأكيد اليدوي." };
 }
+  if (p.status !== "PENDING") {
+  return { error: "لا يمكن تأكيد دفعة ليست قيد الانتظار." };
+}
+
+if (p.expiresAt < new Date()) {
+  return { error: "انتهت صلاحية رابط الدفع. أنشئ رابطًا جديدًا." };
+}
   if (p.provider === "MANUAL" && (!p.receiptUrl || !p.receiptUploadedAt)) {
   return { error: "لا يمكن تأكيد الدفع اليدوي قبل رفع إيصال التحويل." };
 }
