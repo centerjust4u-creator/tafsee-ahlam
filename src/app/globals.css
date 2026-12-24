@@ -16,8 +16,8 @@
   }
   body {
     @apply bg-night-950 font-body text-mist-100 antialiased;
-    font-size: 17px;
-    line-height: 1.85;
+    font-size: 17.5px;
+    line-height: 1.9;
     background-image:
       radial-gradient(1200px 600px at 85% -10%, rgba(124, 104, 216, 0.22), transparent 60%),
       radial-gradient(900px 500px at 0% 20%, rgba(63, 47, 134, 0.25), transparent 60%),
@@ -83,12 +83,12 @@
     @apply font-display text-3xl font-bold sm:text-4xl;
   }
   .lede {
-    @apply max-w-2xl text-mist-300;
+    @apply max-w-2xl text-mist-200;
   }
 
   /* أزرار */
   .btn {
-    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-6 py-2.5 font-display text-[15px] font-semibold transition duration-200 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-6 py-2.5 font-display text-[15px] font-semibold transition duration-200 disabled:cursor-not-allowed disabled:opacity-60;
   }
   .btn-gold {
     @apply btn bg-gradient-to-l from-gold-300 to-gold-500 text-night-900 shadow-glow hover:brightness-110 active:brightness-95;
@@ -108,7 +108,7 @@
     @apply mb-1.5 block font-display text-sm font-semibold text-mist-200;
   }
   .hint {
-    @apply mt-1 text-xs text-mist-400;
+    @apply mt-1 text-sm text-mist-300;
   }
   .input {
     @apply block w-full rounded-xl border border-white/10 bg-night-900/70 px-4 py-3 text-[16px] text-mist-100 placeholder:text-mist-400/70 transition focus:border-gold-400/70 focus:outline-none focus:ring-2 focus:ring-gold-400/25;

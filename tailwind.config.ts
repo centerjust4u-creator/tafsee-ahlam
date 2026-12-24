@@ -30,8 +30,8 @@ export default {
         mist: {
           100: "#eef0f8",
           200: "#d3d8ea",
-          300: "#aab2cf",
-          400: "#8089ab",
+          300: "#bcc4dc",
+          400: "#9aa4c2",
         },
         ok: "#6fd3a0",
         warn: "#f0b45a",

@@ -11,33 +11,33 @@ export function SiteFooter({ supportEmail }: { supportEmail?: string }) {
             <LogoMark size={32} />
             تفسير الأحلام والرؤى
           </div>
-          <p className="max-w-md text-sm text-mist-300">
+          <p className="max-w-md text-[15px] text-mist-200">
             خدمة لاستقبال الرؤى والأحلام بخصوصية تامة وتقديم تفسير شخصي لها. التفسير اجتهاد يحتمل الصواب والخطأ،
             وليس تنبؤًا مؤكدًا ولا فتوى شرعية ولا استشارة طبية أو نفسية.
           </p>
           {supportEmail ? (
-            <p className="text-sm text-mist-300">
+            <p className="text-[15px] text-mist-200">
               للتواصل: <span className="ltr select-all text-gold-300">{supportEmail}</span>
             </p>
           ) : null}
         </div>
-        <nav aria-label="روابط الموقع" className="grid content-start gap-2 text-sm">
+        <nav aria-label="روابط الموقع" className="grid content-start gap-1 text-[15px]">
           <span className="font-display font-semibold text-mist-200">الخدمة</span>
-          <Link className="text-mist-300 hover:text-gold-300" href="/submit">أرسل رؤياك</Link>
-          <Link className="text-mist-300 hover:text-gold-300" href="/track">متابعة طلب</Link>
-          <Link className="text-mist-300 hover:text-gold-300" href="/#services">الخدمات والأسعار</Link>
-          <Link className="text-mist-300 hover:text-gold-300" href="/blog">مقالات عن النوم والأحلام</Link>
+          <Link className="py-1 text-mist-200 hover:text-gold-300" href="/submit">أرسل رؤياك</Link>
+          <Link className="py-1 text-mist-200 hover:text-gold-300" href="/track">متابعة طلب</Link>
+          <Link className="py-1 text-mist-200 hover:text-gold-300" href="/#services">الخدمات والأسعار</Link>
+          <Link className="py-1 text-mist-200 hover:text-gold-300" href="/blog">مقالات عن النوم والأحلام</Link>
         </nav>
-        <nav aria-label="روابط قانونية" className="grid content-start gap-2 text-sm">
+        <nav aria-label="روابط قانونية" className="grid content-start gap-1 text-[15px]">
           <span className="font-display font-semibold text-mist-200">الخصوصية والدعم</span>
-          <Link className="text-mist-300 hover:text-gold-300" href="/privacy">سياسة الخصوصية</Link>
-          <Link className="text-mist-300 hover:text-gold-300" href="/terms">شروط الاستخدام</Link>
-          <Link className="text-mist-300 hover:text-gold-300" href="/data-deletion">طلب حذف البيانات</Link>
-          <Link className="text-mist-300 hover:text-gold-300" href="/contact">تواصل معنا</Link>
+          <Link className="py-1 text-mist-200 hover:text-gold-300" href="/privacy">سياسة الخصوصية</Link>
+          <Link className="py-1 text-mist-200 hover:text-gold-300" href="/terms">شروط الاستخدام</Link>
+          <Link className="py-1 text-mist-200 hover:text-gold-300" href="/data-deletion">طلب حذف البيانات</Link>
+          <Link className="py-1 text-mist-200 hover:text-gold-300" href="/contact">تواصل معنا</Link>
         </nav>
       </div>
-      <div className="container-x relative border-t border-white/5 py-5 text-xs text-mist-400">
-        © {new Date().getFullYear()} تفسير الأحلام والرؤى. جميع الحقوق محفوظة.
+      <div className="container-x relative border-t border-white/5 py-5 text-sm text-mist-300">
+        © {new Date().getFullYear().toLocaleString("ar-EG", { useGrouping: false })} تفسير الأحلام والرؤى. جميع الحقوق محفوظة.
       </div>
     </footer>
   );

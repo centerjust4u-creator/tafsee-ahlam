@@ -47,7 +47,7 @@ export function SiteHeader() {
             <Link
               key={l.href}
               href={l.href}
-              className="rounded-full px-3 py-2 font-display text-sm text-mist-300 transition hover:bg-white/5 hover:text-mist-100"
+              className="rounded-full px-3.5 py-2.5 font-display text-[15px] text-mist-200 transition hover:bg-white/5 hover:text-mist-100"
             >
               {l.label}
             </Link>
@@ -59,7 +59,7 @@ export function SiteHeader() {
 
         <button
           type="button"
-          className="btn-ghost btn-sm lg:hidden"
+          className="btn-ghost h-11 w-11 px-0 lg:hidden"
           aria-expanded={open}
           aria-controls="mobile-menu"
           onClick={() => setOpen((v) => !v)}
@@ -84,7 +84,7 @@ export function SiteHeader() {
           >
             <div className="container-x flex flex-col gap-1 py-4">
               {LINKS.map((l) => (
-                <Link key={l.href} href={l.href} className="rounded-xl px-3 py-3 font-display text-mist-200 hover:bg-white/5">
+                <Link key={l.href} href={l.href} className="rounded-xl px-3 py-3.5 font-display text-[17px] text-mist-100 hover:bg-white/5">
                   {l.label}
                 </Link>
               ))}
