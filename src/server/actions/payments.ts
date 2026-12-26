@@ -13,6 +13,7 @@ import { createPaymobCheckout } from "@/server/payments/paymob";
 import { rateLimitByIp } from "@/server/ratelimit";
 import { notify } from "@/server/notify";
 import { formatMoney } from "@/lib/money";
+import { MAX_RECEIPT_BYTES } from "@/lib/receipt";
 
 export type ReceiptState = { error?: string; success?: string };
 
@@ -88,8 +89,8 @@ export async function uploadManualPaymentReceipt(fd: FormData): Promise<ReceiptS
     return { error: "مسموح بصور JPG أو PNG أو WEBP فقط." };
   }
 
-  if (file.size > 5 * 1024 * 1024) {
-    return { error: "حجم الصورة لازم يكون أقل من 5 ميجابايت." };
+  if (file.size > MAX_RECEIPT_BYTES) {
+    return { error: "حجم الصورة لازم يكون أقل من 4 ميجابايت. جرّب لقطة شاشة للإيصال." };
   }
 
   if (!(await rateLimitByIp("payment-receipt", 5, 600))) {
@@ -116,7 +117,8 @@ export async function uploadManualPaymentReceipt(fd: FormData): Promise<ReceiptS
     !payment ||
     payment.provider !== "MANUAL" ||
     payment.status !== "PENDING" ||
-    payment.expiresAt < new Date()
+    // من رفع إيصاله في الموعد يستطيع تصحيحه حتى لو انتهى الرابط أثناء المراجعة
+    (payment.expiresAt < new Date() && !payment.receiptUploadedAt)
   ) {
     return { error: "طلب الدفع غير صالح أو انتهت صلاحيته." };
   }
@@ -167,6 +169,11 @@ export async function uploadManualPaymentReceipt(fd: FormData): Promise<ReceiptS
       // لم يُربط الإيصال بأي دفعة، فلا نترك صورته في التخزين
       await del(blob.pathname).catch(() => console.error("[receipt-upload] تعذّر حذف إيصال غير مرتبط"));
       return { error: "تغيرت حالة الدفع. تواصل مع الإدارة." };
+    }
+
+    // الإيصال الجديد محفوظ، فنحذف الصورة التي حلّ محلها. إن فشل حذفها الآن فستُحذف مع الطلب
+    if (payment.receiptUrl) {
+      await del(payment.receiptUrl).catch(() => console.error("[receipt-upload] تعذّر حذف الإيصال المُستبدل"));
     }
 
     // الإيصال محفوظ الآن؛ فشل الإشعار لا يجب أن يظهر للزائر كفشل في الرفع

@@ -68,9 +68,18 @@ export function PaymentPanel({
         <p className="alert-error">أُلغي رابط الدفع هذا. إن كان لديك رابط أحدث فاستخدمه، أو تواصل معنا.</p>
       ) : payment.provider === "MANUAL" && payment.receiptUploadedAt ? (
         // قبل فحص الانتهاء: من رفع إيصاله في الموعد ينتظر المراجعة، ولا يُطلب منه التحويل مرة أخرى
-        <p className="alert-ok text-center" role="status">
-          وصلنا إيصال التحويل، وجارٍ مراجعته بواسطة الإدارة. لا تحوّل المبلغ مرة أخرى.
-        </p>
+        <div className="grid gap-4">
+          <p className="alert-ok text-center" role="status">
+            وصلنا إيصال التحويل، وجارٍ مراجعته بواسطة الإدارة. لا تحوّل المبلغ مرة أخرى.
+          </p>
+          <details className="glass p-5">
+            <summary className="cursor-pointer text-mist-300">رفعت صورة خاطئة؟ استبدل الإيصال</summary>
+            <div className="grid gap-3 pt-4">
+              <p className="hint">الصورة الجديدة تحل محل السابقة.</p>
+              <ReceiptUploadForm auth={auth} />
+            </div>
+          </details>
+        </div>
       ) : expired ? (
         <p className="alert-error">انتهت صلاحية رابط الدفع. تواصل معنا لإرسال رابط جديد.</p>
       ) : payment.provider === "PAYMOB" ? (
@@ -116,7 +125,12 @@ export function PaymentPanel({
             يُفتح رابط الدفع لدى مزوّد الدفع في نافذة جديدة. بعد السداد نتحقق من وصول المبلغ ثم تتغير حالة الطلب إلى «مدفوع»، وقد يستغرق ذلك بعض الوقت.
           </p>
         </div>
-      ) : null}
+      ) : (
+        <div className="glass grid gap-4 p-5 text-center">
+          <p className="text-mist-300">بيانات الدفع غير متاحة حاليًا. تواصل معنا لإتمام الدفع، واذكر الرقم المرجعي {reference}.</p>
+          <Link href="/contact" className="btn-gold">تواصل معنا</Link>
+        </div>
+      )}
     </div>
   );
 }

@@ -47,6 +47,9 @@ export default async function AdminSettings() {
 
   <ActionForm action={saveSettingsAction} submitLabel="حفظ رقم التحويل">
     <input type="hidden" name="section" value="manualPayment" />
+    {!s.manualPayment.vodafoneCashNumber && (
+      <p className="text-sm text-warn">لم يُحفظ رقم التحويل بعد، فلن يظهر للزوار. راجع الرقم ثم اضغط «حفظ رقم التحويل».</p>
+    )}
 
     <div>
       <label className="label" htmlFor="vodafoneCashNumber">

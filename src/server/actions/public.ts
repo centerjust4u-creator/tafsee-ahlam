@@ -48,13 +48,14 @@ export async function submitDream(_prev: SubmitState, fd: FormData): Promise<Sub
   const raw = formToObject(fd);
   if (isBot(fd)) return { ok: false, error: "تعذّر إرسال الطلب." };
 
-  if (!(await rateLimitByIp("submit", 5, 3600))) {
-    return { ok: false, error: "أرسلت عددًا كبيرًا من الطلبات خلال وقت قصير. حاول مرة أخرى بعد ساعة.", values: echo(raw) };
-  }
-
   const parsed = dreamSubmissionSchema.safeParse(raw);
   if (!parsed.success) {
     return { ok: false, error: "راجع الحقول المظللة بالأحمر.", fields: fieldErrors(parsed.error), values: echo(raw) };
+  }
+
+  // بعد فحص الحقول: أخطاء الكتابة لا تُحسب من الحد، فلا يُمنع زائر يصحّح نموذجه
+  if (!(await rateLimitByIp("submit", 5, 3600))) {
+    return { ok: false, error: "أرسلت عددًا كبيرًا من الطلبات خلال وقت قصير. حاول مرة أخرى بعد ساعة.", values: echo(raw) };
   }
 
   const res = await createDreamRequest(parsed.data);
@@ -79,12 +80,12 @@ export async function submitDream(_prev: SubmitState, fd: FormData): Promise<Sub
 export async function sendContactMessage(_prev: FormState, fd: FormData): Promise<FormState> {
   const raw = formToObject(fd);
   if (isBot(fd)) return { ok: true };
-  if (!(await rateLimitByIp("contact", 5, 3600))) {
-    return { ok: false, error: "أرسلت رسائل كثيرة خلال وقت قصير. حاول مرة أخرى لاحقًا.", values: echo(raw) };
-  }
   const parsed = contactSchema.safeParse(raw);
   if (!parsed.success) {
     return { ok: false, error: "راجع الحقول المظللة بالأحمر.", fields: fieldErrors(parsed.error), values: echo(raw) };
+  }
+  if (!(await rateLimitByIp("contact", 5, 3600))) {
+    return { ok: false, error: "أرسلت رسائل كثيرة خلال وقت قصير. حاول مرة أخرى لاحقًا.", values: echo(raw) };
   }
   await db.contactMessage.create({
     data: {

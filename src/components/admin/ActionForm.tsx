@@ -50,7 +50,7 @@ export function ActionForm({
 
 export function OneTimeLink({ url, whatsapp, intro }: { url: string; whatsapp?: string | null; intro?: string }) {
   const [copied, setCopied] = useState(false);
-  const wa = whatsapp?.replace(/\D/g, "");
+  const wa = whatsapp?.replace(/\D/g, "").replace(/^0/, "20");
   const waHref = wa
     ? `https://wa.me/${wa}?text=${encodeURIComponent(`${intro ?? "السلام عليكم، هذا رابطك الخاص:"}\n${url}`)}`
     : null;
