@@ -2,15 +2,27 @@
 import { deleteRequestAction, newAccessLink } from "@/server/actions/admin";
 import { ActionForm } from "./ActionForm";
 
-export function AccessLinkForm({ requestId, whatsapp, reference }: { requestId: string; whatsapp: string | null; reference: string }) {
+export function AccessLinkForm({
+  requestId,
+  whatsapp,
+  reference,
+  label = "إنشاء رابط وصول جديد",
+  intro = `السلام عليكم، هذا رابطك الخاص لمتابعة طلبك ${reference}:`,
+}: {
+  requestId: string;
+  whatsapp: string | null;
+  reference: string;
+  label?: string;
+  intro?: string;
+}) {
   return (
     <ActionForm
       action={newAccessLink}
-      submitLabel="إنشاء رابط وصول جديد"
+      submitLabel={label}
       submitClass="btn-ghost btn-sm"
       pendingText="جارٍ الإنشاء…"
       whatsapp={whatsapp}
-      whatsappIntro={`السلام عليكم، هذا رابطك الخاص لمتابعة طلبك ${reference}:`}
+      whatsappIntro={intro}
     >
       <input type="hidden" name="id" value={requestId} />
     </ActionForm>

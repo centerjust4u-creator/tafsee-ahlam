@@ -90,7 +90,7 @@ export default async function AdminRequestDetail({ params }: { params: Promise<{
                       <PaymentBadge status={p.status} />
                     </div>
                     <p className="text-xs text-mist-400">
-                      {p.provider === "PAYMOB" ? "Paymob" : "رابط خارجي"} · أُنشئ {formatDateTime(p.createdAt)} · ينتهي {formatDateTime(p.expiresAt)}
+                      {p.provider === "PAYMOB" ? "Paymob" : p.provider === "MANUAL" ? "تحويل يدوي" : "رابط خارجي"} · أُنشئ {formatDateTime(p.createdAt)} · ينتهي {formatDateTime(p.expiresAt)}
                       {p.paidAt && <> · دُفع {formatDateTime(p.paidAt)} ({p.verifiedBy === "paymob-webhook" ? "تأكيد Paymob" : "تأكيد يدوي"})</>}
                     </p>
                     {p.externalUrl && <p className="ltr truncate text-xs text-mist-400">{p.externalUrl}</p>}
@@ -112,9 +112,11 @@ export default async function AdminRequestDetail({ params }: { params: Promise<{
     <p className="mt-1 text-xs text-mist-300">
       تاريخ الرفع: {formatDateTime(p.receiptUploadedAt)}
     </p>
-    <p className="mt-2 text-sm text-mist-300">
-      في انتظار مراجعة الإيصال والتأكد من وصول المبلغ.
-    </p>
+    {p.status === "PENDING" && (
+      <p className="mt-2 text-sm text-mist-300">
+        في انتظار مراجعة الإيصال والتأكد من وصول المبلغ.
+      </p>
+    )}
   </div>
 )}
                     {p.status === "PENDING" && (
@@ -158,19 +160,23 @@ export default async function AdminRequestDetail({ params }: { params: Promise<{
 }?text=${encodeURIComponent(
   `السلام عليكم ${r.name}،
 
-مع حضرتك إدارة موقع تفسير الأحلام والرؤى.
-
-بخصوص طلب الرؤيا رقم: ${r.reference}
-
-يمكنك متابعة طلبك من خلال موقعنا:
-https://ahlamvision.online
-
-شكرًا لثقتك بنا.`
-                  
+مع حضرتك إدارة موقع تفسير الأحلام والرؤى، بخصوص طلب الرؤيا رقم: ${r.reference}`
 )}`} target="_blank" rel="noopener noreferrer">{r.whatsapp}</a></dd>
                 </div>
               )}
             </dl>
+            {r.whatsapp && (
+              <div className="grid gap-2 border-t border-white/10 pt-3">
+                <p className="hint">لإرسال رابط المتابعة الخاص بالزائر، جهّز الرسالة ثم اضغط «إرسال عبر واتساب».</p>
+                <AccessLinkForm
+                  requestId={r.id}
+                  whatsapp={r.whatsapp}
+                  reference={r.reference}
+                  label="تجهيز رسالة واتساب بالرابط الخاص"
+                  intro={`السلام عليكم ${r.name}،\n\nمع حضرتك إدارة موقع تفسير الأحلام والرؤى، بخصوص طلب الرؤيا رقم: ${r.reference}\n\nيمكنك متابعة طلبك من رابطك الخاص:`}
+                />
+              </div>
+            )}
           </section>
 
           <section className="glass grid gap-3 p-5" aria-labelledby="status">

@@ -25,8 +25,8 @@ export async function createPaymentRequest(opts: {
   }
   if (opts.provider === "EXTERNAL") {
     const u = opts.externalUrl ? safeHttpsUrl(opts.externalUrl) : null;
-   if (opts.externalUrl && !u) throw new Error("رابط الدفع الخارجي يجب أن يبدأ بـ https://");
-   opts.externalUrl = u ?? undefined;
+    if (!u) throw new Error("اكتب رابط الدفع الخارجي، ويجب أن يبدأ بـ https://");
+    opts.externalUrl = u;
   }
   if (!Number.isInteger(opts.amountCents) || opts.amountCents <= 0) throw new Error("المبلغ غير صحيح.");
 
@@ -35,6 +35,10 @@ export async function createPaymentRequest(opts: {
     include: { service: true },
   });
   const settings = await getSettings();
+  // بدون رقم محفوظ لن يجد الزائر في صفحة الدفع أي رقم يحوّل إليه
+  if (opts.provider === "MANUAL" && !settings.manualPayment.vodafoneCashNumber) {
+    throw new Error("احفظ رقم التحويل من صفحة الإعدادات أولًا («حفظ رقم التحويل»)، ثم أنشئ رابط الدفع.");
+  }
   const token = newToken();
 
   const payment = await db.$transaction(async (tx) => {

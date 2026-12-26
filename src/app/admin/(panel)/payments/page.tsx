@@ -48,7 +48,7 @@ export default async function AdminPayments({ searchParams }: { searchParams: Pr
                   <td className="max-w-[140px] truncate">{p.request.name}</td>
                   <td>{p.serviceName}</td>
                   <td className="tabular">{formatMoney(p.amountCents, p.currency)}</td>
-                  <td>{p.provider === "PAYMOB" ? "Paymob" : "رابط خارجي"}</td>
+                  <td>{p.provider === "PAYMOB" ? "Paymob" : p.provider === "MANUAL" ? "تحويل يدوي" : "رابط خارجي"}</td>
                   <td><PaymentBadge status={p.status} /></td>
                   <td className="whitespace-nowrap text-mist-400">{formatDateTime(p.paidAt ?? p.createdAt)}</td>
                 </tr>
