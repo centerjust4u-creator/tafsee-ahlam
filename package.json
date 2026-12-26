@@ -14,6 +14,7 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
     "admin:create": "tsx scripts/create-admin.ts",
+    "admin:reset-two-step": "tsx scripts/reset-two-step.ts",
     "cleanup": "tsx scripts/cleanup.ts"
   },
   "dependencies": {
@@ -25,6 +26,7 @@
     "motion": "12.23.12",
     "next": "15.5.28",
     "nodemailer": "10.2.1",
+    "qrcode-generator": "2.0.4",
     "react": "19.1.10",
     "react-dom": "19.1.10",
     "server-only": "0.0.1",

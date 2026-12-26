@@ -9,6 +9,7 @@ const ITEMS = [
   { href: "/admin/messages", label: "الرسائل" },
   { href: "/admin/services", label: "الخدمات والأسعار" },
   { href: "/admin/settings", label: "الإعدادات" },
+  { href: "/admin/security", label: "الأمان" },
 ];
 
 export function AdminNav({ unread }: { unread: number }) {
