@@ -1,7 +1,8 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { put } from "@vercel/blob";
+import { del, put } from "@vercel/blob";
 import { randomUUID } from "node:crypto";
 import { db } from "@/lib/db";
 import { paymobConfigured } from "@/lib/env";
@@ -10,6 +11,10 @@ import { getVisitorSession } from "@/server/auth/visitor";
 import { findPaymentByToken } from "@/server/payments/service";
 import { createPaymobCheckout } from "@/server/payments/paymob";
 import { rateLimitByIp } from "@/server/ratelimit";
+import { notify } from "@/server/notify";
+import { formatMoney } from "@/lib/money";
+
+export type ReceiptState = { error?: string; success?: string };
 
 /**
  * بدء الدفع عبر Paymob. الصلاحية تأتي من أحد مصدرين:
@@ -70,7 +75,7 @@ function safeBack(p: string) {
  * رفع إيصال التحويل اليدوي.
  * رفع الصورة لا يعني تأكيد وصول المبلغ.
  */
-export async function uploadManualPaymentReceipt(fd: FormData) {
+export async function uploadManualPaymentReceipt(fd: FormData): Promise<ReceiptState> {
   const token = String(fd.get("token") ?? "");
   const paymentId = String(fd.get("paymentId") ?? "");
   const file = fd.get("receipt");
@@ -159,8 +164,18 @@ export async function uploadManualPaymentReceipt(fd: FormData) {
     });
 
     if (updated.count !== 1) {
+      // لم يُربط الإيصال بأي دفعة، فلا نترك صورته في التخزين
+      await del(blob.pathname).catch(() => console.error("[receipt-upload] تعذّر حذف إيصال غير مرتبط"));
       return { error: "تغيرت حالة الدفع. تواصل مع الإدارة." };
     }
+
+    // الإيصال محفوظ الآن؛ فشل الإشعار لا يجب أن يظهر للزائر كفشل في الرفع
+    await notify
+      .adminReceiptUploaded(payment.request, formatMoney(payment.amountCents, payment.currency))
+      .catch(() => console.error("[receipt-upload] تعذّر إشعار المشرف"));
+
+    // تحديث الصفحة المفتوحة حتى تظهر حالة «قيد المراجعة» فورًا
+    revalidatePath(token ? `/pay/${token}` : `/my/${payment.request.reference}/pay`);
 
     return { success: "تم رفع الإيصال، وفي انتظار مراجعة الإدارة." };
   } catch (error) {

@@ -28,9 +28,11 @@ export function InterpretationEditor({
           <SubmitButton name="intent" value="deliver" pendingText="جارٍ التسليم…">
             {delivered ? "تحديث التفسير المُسلَّم" : "حفظ وتسليم للزائر"}
           </SubmitButton>
-          <SubmitButton name="intent" value="draft" className="btn-ghost" pendingText="جارٍ الحفظ…">
-            حفظ كمسودة
-          </SubmitButton>
+          {!delivered && (
+            <SubmitButton name="intent" value="draft" className="btn-ghost" pendingText="جارٍ الحفظ…">
+              حفظ كمسودة
+            </SubmitButton>
+          )}
         </>
       }
     >
@@ -46,7 +48,7 @@ export function InterpretationEditor({
         placeholder="اكتب التفسير هنا. سيظهر للزائر في صفحته الخاصة كما تكتبه، مع الحفاظ على الأسطر."
         maxLength={20000}
       />
-      <p className="hint tabular">{text.length.toLocaleString("ar-EG")} حرف · المسودة لا يراها الزائر. «التسليم» يعرضه له ويغيّر الحالة إلى «تم إرسال التفسير» ويرسل إشعارًا.</p>
+      <p className="hint tabular">{text.length.toLocaleString("ar-EG")} حرف · {delivered ? "سُلّم هذا التفسير. «تحديث التفسير المُسلَّم» يعرض النص الجديد للزائر فورًا ويرسل إشعارًا." : "المسودة لا يراها الزائر. «التسليم» يعرضه له ويغيّر الحالة إلى «تم إرسال التفسير» ويرسل إشعارًا."}</p>
     </ActionForm>
   );
 }

@@ -1,5 +1,6 @@
 import "server-only";
 import { Prisma, type RequestStatus } from "@prisma/client";
+import { del, list, type ListBlobResult } from "@vercel/blob";
 import { db } from "@/lib/db";
 import { newReference } from "@/lib/crypto";
 import type { DreamSubmission } from "@/lib/validation";
@@ -66,25 +67,52 @@ export async function setRequestStatus(requestId: string, status: RequestStatus)
   });
 }
 
-/** حفظ التفسير، واختياريًا تسليمه للزائر (تحويل الحالة إلى "تم إرسال التفسير" وإشعاره). */
-export async function saveInterpretation(requestId: string, text: string, deliver: boolean) {
-  const r = await db.dreamRequest.update({
-    where: { id: requestId },
-    data: { interpretation: text, ...(deliver ? { interpretationAt: new Date() } : {}) },
+/**
+ * حفظ مسودة لا يراها الزائر. يُرجع false إذا سُلّم التفسير من قبل:
+ * النص المحفوظ هو نفسه ما يراه الزائر، فحفظ مسودة فوقه ينشرها فورًا.
+ */
+export async function saveInterpretationDraft(requestId: string, text: string) {
+  const res = await db.dreamRequest.updateMany({
+    where: { id: requestId, interpretationAt: null },
+    data: { interpretation: text },
   });
-  if (deliver) {
-    await setRequestStatus(requestId, "SENT");
-    const settings = await getSettings();
-    // رابط وصول جديد في البريد، حتى لو انتهت صلاحية الرابط الأول
-    const access = await issueAccessToken(requestId, settings.links.accessLinkDays);
-    await notify.visitorInterpretationReady(r, access.url);
-    return { request: r, accessUrl: access.url };
-  }
-  return { request: r, accessUrl: null };
+  return res.count === 1;
 }
 
-/** حذف نهائي للطلب وكل ما يرتبط به (روابط، مدفوعات، أحداث). */
+/** حفظ التفسير وتسليمه للزائر (تحويل الحالة إلى "تم إرسال التفسير" وإشعاره). */
+export async function deliverInterpretation(requestId: string, text: string) {
+  const r = await db.dreamRequest.update({
+    where: { id: requestId },
+    data: { interpretation: text, interpretationAt: new Date() },
+  });
+  await setRequestStatus(requestId, "SENT");
+  const settings = await getSettings();
+  // رابط وصول جديد في البريد، حتى لو انتهت صلاحية الرابط الأول
+  const access = await issueAccessToken(requestId, settings.links.accessLinkDays);
+  await notify.visitorInterpretationReady(r, access.url);
+  return { request: r, accessUrl: access.url };
+}
+
+/** يحذف كل صور الإيصالات المخزنة لدفعة واحدة، ومنها ما استُبدل بإيصال أحدث. */
+async function deleteReceiptImages(paymentId: string) {
+  let cursor: string | undefined;
+  do {
+    const page: ListBlobResult = await list({ prefix: `payment-receipts/${paymentId}/`, cursor });
+    if (page.blobs.length) await del(page.blobs.map((b) => b.pathname));
+    cursor = page.hasMore ? page.cursor : undefined;
+  } while (cursor);
+}
+
+/**
+ * حذف نهائي للطلب وكل ما يرتبط به (روابط، مدفوعات، أحداث، صور الإيصالات).
+ * الصور أولًا: إن فشل حذفها يبقى الطلب، فيمكن إعادة المحاولة بدل ترك صورة لا يشير إليها شيء.
+ */
 export async function deleteRequestPermanently(requestId: string) {
+  const withReceipts = await db.payment.findMany({
+    where: { requestId, receiptUrl: { not: null } },
+    select: { id: true },
+  });
+  for (const p of withReceipts) await deleteReceiptImages(p.id);
   await db.dreamRequest.delete({ where: { id: requestId } });
 }
 

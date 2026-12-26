@@ -80,6 +80,14 @@ export const adminNewDream = (reference: string, serviceName: string, url: strin
     url,
   });
 
+export const adminReceiptUploaded = (reference: string, amount: string, url: string) =>
+  build(
+    "admin.receipt_uploaded",
+    "إيصال تحويل يحتاج مراجعة",
+    [`رفع الزائر إيصال تحويل بقيمة ${amount} للطلب ${reference}.`, "تحقق من وصول المبلغ في حسابك، ثم أكّد الاستلام من صفحة الطلب."],
+    { label: "مراجعة الإيصال", url },
+  );
+
 export const adminPaymentVerified = (reference: string, amount: string, url: string) =>
   build("admin.payment_verified", "تم تأكيد دفع", [`تم التحقق من دفع ${amount} للطلب ${reference}.`], {
     label: "فتح الطلب",
