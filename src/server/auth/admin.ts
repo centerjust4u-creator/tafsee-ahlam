@@ -62,6 +62,12 @@ export async function requireAdmin() {
   return admin;
 }
 
+/** يُنهي الجلسات على الأجهزة الأخرى ويُبقي هذه الجلسة. */
+export async function endOtherAdminSessions(adminId: string) {
+  const token = (await cookies()).get(adminCookieName())?.value ?? "";
+  await db.adminSession.deleteMany({ where: { adminId, tokenHash: { not: sha256(token) } } });
+}
+
 export async function destroyAdminSession() {
   const jar = await cookies();
   const token = jar.get(adminCookieName())?.value;

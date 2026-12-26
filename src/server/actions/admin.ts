@@ -15,6 +15,7 @@ import {
   requireAdmin,
   verifyAdminCredentials,
 } from "@/server/auth/admin";
+import { rememberPasswordStep, twoFactorStatus } from "@/server/auth/two-factor";
 import { issueAccessToken } from "@/server/auth/visitor";
 import { rateLimit, rateLimitByIp } from "@/server/ratelimit";
 import { deleteRequestPermanently, deliverInterpretation, saveInterpretationDraft, setRequestStatus } from "@/server/requests";
@@ -48,6 +49,10 @@ export async function adminLogin(_prev: AdminState, fd: FormData): Promise<Admin
   const admin = await verifyAdminCredentials(email, password);
   if (!admin) return { error: generic, values };
 
+  if ((await twoFactorStatus(admin.id)).enabled) {
+    await rememberPasswordStep(admin);
+    redirect("/admin/login");
+  }
   await createAdminSession(admin.id);
   redirect("/admin");
 }
