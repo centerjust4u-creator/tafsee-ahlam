@@ -20,6 +20,7 @@ export const settingsSchema = z.object({
   notifications: z.object({
     adminEmail: z.string().max(254),
     adminNewDream: z.boolean(),
+    adminReceiptUploaded: z.boolean(),
     adminPaymentVerified: z.boolean(),
     adminSupportMessage: z.boolean(),
     visitorReceived: z.boolean(),
@@ -45,6 +46,7 @@ export const DEFAULT_SETTINGS: Settings = {
   notifications: {
     adminEmail: "",
     adminNewDream: true,
+    adminReceiptUploaded: true,
     adminPaymentVerified: true,
     adminSupportMessage: true,
     visitorReceived: true,

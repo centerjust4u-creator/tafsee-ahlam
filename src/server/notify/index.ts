@@ -87,6 +87,12 @@ export const notify = {
     await deliverEmail(await adminTo(s), T.adminNewDream(r.reference, serviceName, adminRequestUrl(r.id)));
   },
 
+  async adminReceiptUploaded(r: { id: string; reference: string }, amount: string) {
+    const s = await getSettings();
+    if (!s.notifications.adminReceiptUploaded) return;
+    await deliverEmail(await adminTo(s), T.adminReceiptUploaded(r.reference, amount, adminRequestUrl(r.id)));
+  },
+
   async adminPaymentVerified(r: { id: string; reference: string }, amount: string) {
     const s = await getSettings();
     if (!s.notifications.adminPaymentVerified) return;

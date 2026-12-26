@@ -7,6 +7,7 @@ export const metadata = { title: "الإعدادات" };
 
 const NOTIFY = [
   ["adminNewDream", "للمشرف: وصول رؤيا جديدة"],
+  ["adminReceiptUploaded", "للمشرف: وصول إيصال تحويل يحتاج مراجعة"],
   ["adminPaymentVerified", "للمشرف: تأكيد دفع"],
   ["adminSupportMessage", "للمشرف: رسالة دعم أو طلب حذف"],
   ["visitorReceived", "للزائر: تأكيد استلام الرؤيا (مع رابطه الخاص)"],

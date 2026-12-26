@@ -17,7 +17,7 @@ import {
 } from "@/server/auth/admin";
 import { issueAccessToken } from "@/server/auth/visitor";
 import { rateLimit, rateLimitByIp } from "@/server/ratelimit";
-import { deleteRequestPermanently, saveInterpretation, setRequestStatus } from "@/server/requests";
+import { deleteRequestPermanently, deliverInterpretation, saveInterpretationDraft, setRequestStatus } from "@/server/requests";
 import { cancelPayment, createPaymentRequest, markPaymentPaid } from "@/server/payments/service";
 import { getSettings, saveSettingsSection, settingsSchema } from "@/server/settings";
 
@@ -85,18 +85,24 @@ export async function saveInterpretationAction(_prev: AdminState, fd: FormData):
   if (text.length > 20000) return { error: "التفسير طويل جدًا (٢٠٠٠٠ حرف كحد أقصى)." };
   if (deliver && text.length < 20) return { error: "اكتب التفسير قبل تسليمه (٢٠ حرفًا على الأقل)." };
 
-  const res = await saveInterpretation(id, text, deliver);
-  revalidatePath(`/admin/requests/${id}`);
-  if (deliver) {
-    return {
-      ok: true,
-      message: res.request.email
-        ? "سُلّم التفسير وأُرسل إشعار بالبريد للزائر. للمتابعة عبر واتساب، أرسل له الرابط الخاص أدناه."
-        : "سُلّم التفسير. الزائر تواصل عبر واتساب فقط، فأرسل له الرابط الخاص أدناه.",
-      link: res.accessUrl ?? undefined,
-    };
+  if (!deliver) {
+    const saved = await saveInterpretationDraft(id, text);
+    if (!saved) {
+      return { error: "لم تُحفظ المسودة: التفسير سُلّم بالفعل، وأي حفظ سيظهر للزائر فورًا. استخدم «تحديث التفسير المُسلَّم» عندما يصبح النص جاهزًا." };
+    }
+    revalidatePath(`/admin/requests/${id}`);
+    return { ok: true, message: "حُفظت المسودة. لن يراها الزائر قبل التسليم." };
   }
-  return { ok: true, message: "حُفظت المسودة. لن يراها الزائر قبل التسليم." };
+
+  const res = await deliverInterpretation(id, text);
+  revalidatePath(`/admin/requests/${id}`);
+  return {
+    ok: true,
+    message: res.request.email
+      ? "سُلّم التفسير وأُرسل إشعار بالبريد للزائر. للمتابعة عبر واتساب، أرسل له الرابط الخاص أدناه."
+      : "سُلّم التفسير. الزائر تواصل عبر واتساب فقط، فأرسل له الرابط الخاص أدناه.",
+    link: res.accessUrl,
+  };
 }
 
 export async function newAccessLink(_prev: AdminState, fd: FormData): Promise<AdminState> {
@@ -123,7 +129,12 @@ export async function deleteRequestAction(_prev: AdminState, fd: FormData): Prom
   const r = await db.dreamRequest.findUnique({ where: { id }, select: { reference: true } });
   if (!r) return { error: "الطلب غير موجود." };
   if (confirm !== r.reference) return { error: "اكتب الرقم المرجعي كما هو لتأكيد الحذف." };
-  await deleteRequestPermanently(id);
+  try {
+    await deleteRequestPermanently(id);
+  } catch (e) {
+    console.error("[delete-request]", e instanceof Error ? e.message : "");
+    return { error: "لم يكتمل الحذف، والطلب ما زال موجودًا. حاول مرة أخرى بعد قليل." };
+  }
   await db.$executeRaw`UPDATE "VisitorSession" SET "grantedRequestIds" = array_remove("grantedRequestIds", ${id})`;
   redirect("/admin/requests?deleted=1");
 }
@@ -179,7 +190,8 @@ export async function markExternalPaidAction(_prev: AdminState, fd: FormData): P
   return { error: "لا يمكن تأكيد دفعة ليست قيد الانتظار." };
 }
 
-if (p.expiresAt < new Date()) {
+// إيصال مرفوع يعني أن الزائر حوّل في الموعد، فلا يمنع انتهاء الرابط تأكيد دفعته
+if (p.expiresAt < new Date() && !(p.provider === "MANUAL" && p.receiptUploadedAt)) {
   return { error: "انتهت صلاحية رابط الدفع. أنشئ رابطًا جديدًا." };
 }
   if (p.provider === "MANUAL" && (!p.receiptUrl || !p.receiptUploadedAt)) {
@@ -274,6 +286,7 @@ export async function saveSettingsAction(_prev: AdminState, fd: FormData): Promi
       await saveSettingsSection("notifications", {
         adminEmail,
         adminNewDream: raw.adminNewDream === "on",
+        adminReceiptUploaded: raw.adminReceiptUploaded === "on",
         adminPaymentVerified: raw.adminPaymentVerified === "on",
         adminSupportMessage: raw.adminSupportMessage === "on",
         visitorReceived: raw.visitorReceived === "on",

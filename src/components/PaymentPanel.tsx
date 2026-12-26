@@ -4,7 +4,7 @@ import { formatMoney } from "@/lib/money";
 import { formatDateTime } from "@/lib/dates";
 import { paymobConfigured } from "@/lib/env";
 import { startPaymobCheckout } from "@/server/actions/payments";
-import { uploadManualPaymentReceipt } from "@/server/actions/payments";
+import { ReceiptUploadForm } from "./ReceiptUploadForm";
 import { PaymentBadge } from "./Status";
 import { SubmitButton } from "./SubmitButton";
 import { Crescent } from "./Crescent";
@@ -66,6 +66,11 @@ export function PaymentPanel({
 
       {payment.status === "CANCELLED" ? (
         <p className="alert-error">أُلغي رابط الدفع هذا. إن كان لديك رابط أحدث فاستخدمه، أو تواصل معنا.</p>
+      ) : payment.provider === "MANUAL" && payment.receiptUploadedAt ? (
+        // قبل فحص الانتهاء: من رفع إيصاله في الموعد ينتظر المراجعة، ولا يُطلب منه التحويل مرة أخرى
+        <p className="alert-ok text-center" role="status">
+          وصلنا إيصال التحويل، وجارٍ مراجعته بواسطة الإدارة. لا تحوّل المبلغ مرة أخرى.
+        </p>
       ) : expired ? (
         <p className="alert-error">انتهت صلاحية رابط الدفع. تواصل معنا لإرسال رابط جديد.</p>
       ) : payment.provider === "PAYMOB" ? (
@@ -100,38 +105,7 @@ export function PaymentPanel({
       بعد التحويل احتفظ بصورة الإيصال. لن يتم تأكيد الدفع
       إلا بعد مراجعة وصول المبلغ بواسطة الإدارة.
     </p>
-    {payment.receiptUploadedAt && (
-  <p className="text-center text-sm font-semibold text-green-400" role="status">
-    تم رفع إيصال التحويل بنجاح، وجارٍ مراجعته بواسطة الإدارة.
-  </p>
-)}
-    {!payment.receiptUploadedAt && (
-    <form
-  action={async (fd: FormData) => {
-  "use server";
-  await uploadManualPaymentReceipt(fd);
-}}
-  className="grid gap-3"
->
-  {"token" in auth ? (
-    <input type="hidden" name="token" value={auth.token} />
-  ) : (
-    <input type="hidden" name="paymentId" value={auth.paymentId} />
-  )}
-
-  <input
-    type="file"
-    name="receipt"
-    accept="image/jpeg,image/png,image/webp"
-    required
-    className="input"
-  />
-
-  <SubmitButton pendingText="جارٍ رفع الإيصال…">
-    رفع إيصال التحويل
-  </SubmitButton>
-</form>
-    )}
+    <ReceiptUploadForm auth={auth} />
   </div>
       ) : payment.externalUrl ? (
         <div className="grid gap-3">

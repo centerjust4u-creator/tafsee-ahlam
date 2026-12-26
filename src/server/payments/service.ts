@@ -98,9 +98,12 @@ export async function markPaymentPaid(payment: Payment, verifiedBy: string, prov
       where: {
   id: payment.id,
   status: { in: ["PENDING", "FAILED"] },
-  ...(payment.provider === "MANUAL" || payment.provider === "EXTERNAL"
-    ? { expiresAt: { gte: new Date() } }
-    : {}),
+  // الإيصال لا يُقبل إلا قبل انتهاء الرابط، فمن رفعه في الموعد يمكن تأكيد دفعته بعد ذلك
+  ...(payment.provider === "MANUAL"
+    ? { OR: [{ expiresAt: { gte: new Date() } }, { receiptUploadedAt: { not: null } }] }
+    : payment.provider === "EXTERNAL"
+      ? { expiresAt: { gte: new Date() } }
+      : {}),
 },
       data: { status: "PAID", paidAt: new Date(), verifiedBy, providerTxnId: providerTxnId ?? undefined },
     });
